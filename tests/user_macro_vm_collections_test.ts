@@ -31,10 +31,34 @@ for (
       "#items bind: [$Nil]. $items at: 0 put: $items. $items inspect.",
       "[[...]]",
     ],
+    [
+      "filterMap retains Nil and skips empty results",
+      "([1, 2] filterMap: { x -> ($x equals: 1) ifTrue: { [$Nil] } ifFalse: { [] } }) inspect.",
+      "[nil]",
+    ],
+    [
+      "flatMap captures each result immediately and flattens one level",
+      "#a bind: [0, [3]]. #r bind: ([1, 2] flatMap: { x -> $a at: 0 put: $x. $a }). $r inspect.",
+      "[1, [3], 2, [3]]",
+    ],
   ] as const
 ) {
   Deno.test(`compile-time collection conformance: ${name}`, () => {
     assert.equal(evaluate(source), expected);
+  });
+}
+
+for (
+  const [operation, value] of [["filterMap:", "[1, 2]"], [
+    "flatMap:",
+    "1",
+  ]] as const
+) {
+  Deno.test(`compile-time ${operation} rejects invalid results`, () => {
+    assert.throws(
+      () => evaluate(`[1] ${operation} { x -> ${value} }.`),
+      TossSyntaxError,
+    );
   });
 }
 

@@ -14,6 +14,38 @@ export const arrayMessages = [
   outputPrint,
   outputDump,
   {
+    name: "filterMap:",
+    javascript: `function filterMap(receiver, context, block) {
+  const selected = blockArgument(block, context);
+  const values = receiver.slice();
+  const result = [];
+  for (const value of values) {
+    const mapped = invokeBlock(selected, [value], context);
+    if (!Array.isArray(mapped) || mapped.length > 1) {
+      throw new TossRuntimeError("Array result with at most one element required.", context.location);
+    }
+    if (mapped.length === 1) result.push(mapped[0]);
+  }
+  return result;
+}`,
+  },
+  {
+    name: "flatMap:",
+    javascript: `function flatMap(receiver, context, block) {
+  const selected = blockArgument(block, context);
+  const values = receiver.slice();
+  const result = [];
+  for (const value of values) {
+    const mapped = invokeBlock(selected, [value], context);
+    if (!Array.isArray(mapped)) {
+      throw new TossRuntimeError("Array result required.", context.location);
+    }
+    for (const element of mapped) result.push(element);
+  }
+  return result;
+}`,
+  },
+  {
     name: "filter:",
     javascript: `function filter(receiver, context, block) {
   const selected = blockArgument(block, context);
