@@ -43,6 +43,30 @@ for (const [name, source, output] of cases) {
 }
 
 for (const operation of ["filterMap:", "flatMap:"] as const) {
+  Deno.test(`${operation} returns fresh arrays for empty, skipped, and retained inputs`, async () => {
+    const result = await execute(
+      `#empty bind: []. #a bind: ($empty ${operation} { x -> [] }). #b bind: ($empty ${operation} { x -> [] }). #source bind: [1]. #skipped bind: ($source ${operation} { x -> [] }). #retained bind: ($source ${operation} { x -> [$x] }). %js(empty = $empty, a = $a, b = $b, source = $source, skipped = $skipped, retained = $retained; a !== empty && b !== empty && a !== b && skipped !== source && retained !== source) print. $retained at: 0 put: 9. ($source at: 0) print.`,
+    );
+    assert.equal(result.code, 0, text(result.stderr));
+    assert.equal(text(result.stdout), "true\n1\n");
+  });
+
+  Deno.test(`${operation} snapshots after evaluating the callback expression`, async () => {
+    const result = await execute(
+      `#source bind: [1, 2]. #make bind: { $source at: 0 put: 7. { x -> [$x] } }. ($source ${operation} $make value) dump.`,
+    );
+    assert.equal(result.code, 0, text(result.stderr));
+    assert.equal(text(result.stdout), "[7, 2]\n");
+  });
+
+  Deno.test(`${operation} callbacks retain lexical self`, async () => {
+    const result = await execute(
+      `#parent bind: $Object clone. $parent at: 'name' put: 'parent'. $parent at: 'run' put: { [1] ${operation} { x -> [$self name] } }. #child bind: $parent clone. $child at: 'name' put: 'child'. ($child run) dump.`,
+    );
+    assert.equal(result.code, 0, text(result.stderr));
+    assert.equal(text(result.stdout), '["child"]\n');
+  });
+
   Deno.test(`${operation} validates blocks and invokes arity only for elements`, async () => {
     const invalid = await execute(`[] ${operation} 1.`);
     assert.notEqual(invalid.code, 0);

@@ -49,15 +49,45 @@ for (
 }
 
 for (
-  const [operation, value] of [["filterMap:", "[1, 2]"], [
+  const [operation, value, reason] of [[
+    "filterMap:",
+    "[1, 2]",
+    "Array result with at most one element required.",
+  ], [
     "flatMap:",
     "1",
+    "Array result required.",
   ]] as const
 ) {
-  Deno.test(`compile-time ${operation} rejects invalid results`, () => {
+  Deno.test(`compile-time ${operation} reports invalid results at the send`, () => {
     assert.throws(
-      () => evaluate(`[1] ${operation} { x -> ${value} }.`),
-      TossSyntaxError,
+      () => evaluate(`1.\n  [1] ${operation} { x -> ${value} }.`),
+      (error: unknown) => {
+        assert.ok(error instanceof TossSyntaxError);
+        assert.equal(error.reason, reason);
+        assert.deepEqual(error.location, {
+          file: "vm.toss",
+          line: 2,
+          column: 7,
+        });
+        return true;
+      },
+    );
+  });
+
+  Deno.test(`compile-time ${operation} preserves callback error location`, () => {
+    assert.throws(
+      () => evaluate(`[1] ${operation} { x ->\n  $missing\n}.`),
+      (error: unknown) => {
+        assert.ok(error instanceof TossSyntaxError);
+        assert.equal(error.reason, "Unbound name missing.");
+        assert.deepEqual(error.location, {
+          file: "vm.toss",
+          line: 2,
+          column: 3,
+        });
+        return true;
+      },
     );
   });
 }
