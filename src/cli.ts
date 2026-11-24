@@ -1,5 +1,9 @@
 import { dirname, resolve } from "node:path";
-import { compileFile } from "./compiler.ts";
+import { compileFileWithSources } from "./module_loader.ts";
+import {
+  validateOutputHandle,
+  validateOutputPathUnchanged,
+} from "./module_output.ts";
 import {
   compileFailureObserverImport,
   compileRuntimeImport,
@@ -123,9 +127,34 @@ export async function main(args: readonly string[]): Promise<void> {
       if (!(error instanceof TypeError)) throw error;
       throw new UsageError(error.message);
     }
-    const javascript = await compileFile(input, output, options);
+    const { javascript, sources } = await compileFileWithSources(
+      input,
+      output,
+      options,
+    );
     await Deno.mkdir(dirname(output), { recursive: true });
-    await Deno.writeTextFile(output, javascript);
+    let created = false;
+    let file: Deno.FsFile;
+    try {
+      file = await Deno.open(output, { write: true, createNew: true });
+      created = true;
+    } catch (error) {
+      if (!(error instanceof Deno.errors.AlreadyExists)) throw error;
+      file = await Deno.open(output, { write: true, create: true });
+    }
+    try {
+      if (!created) await validateOutputHandle(file, input, sources);
+      await validateOutputPathUnchanged(file, output, input);
+      await file.truncate(0);
+      const bytes = new TextEncoder().encode(javascript);
+      let offset = 0;
+      while (offset < bytes.length) {
+        offset += await file.write(bytes.subarray(offset));
+      }
+      await validateOutputPathUnchanged(file, output, input);
+    } finally {
+      file.close();
+    }
   } catch (error) {
     if (
       error instanceof TossSyntaxError || error instanceof UsageError ||

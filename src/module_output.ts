@@ -10,6 +10,58 @@ type ModuleOutputOptions = {
   readonly failureObserverImport?: string;
 };
 
+export async function validateOutputPathUnchanged(
+  file: Deno.FsFile,
+  output: string,
+  input: string,
+): Promise<void> {
+  const handleInfo = await file.stat();
+  let pathInfo: Deno.FileInfo;
+  try {
+    pathInfo = await Deno.stat(output);
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) throw error;
+    throw new TossSyntaxError(
+      { file: input, line: 1, column: 1 },
+      "Output path changed during compilation.",
+    );
+  }
+  if (
+    handleInfo.ino !== null && pathInfo.ino !== null &&
+    (handleInfo.ino !== pathInfo.ino || handleInfo.dev !== pathInfo.dev)
+  ) {
+    throw new TossSyntaxError(
+      { file: input, line: 1, column: 1 },
+      "Output path changed during compilation.",
+    );
+  }
+}
+
+export async function validateOutputHandle(
+  file: Deno.FsFile,
+  input: string,
+  sources: readonly string[],
+): Promise<void> {
+  const outputInfo = await file.stat();
+  for (const source of sources) {
+    const sourceInfo = await Deno.stat(source);
+    if (outputInfo.ino === null || sourceInfo.ino === null) {
+      throw new TossSyntaxError(
+        { file: input, line: 1, column: 1 },
+        "Cannot safely overwrite an existing output file without file identity information.",
+      );
+    }
+    if (
+      sourceInfo.ino === outputInfo.ino && sourceInfo.dev === outputInfo.dev
+    ) {
+      throw new TossSyntaxError(
+        { file: input, line: 1, column: 1 },
+        "Output must not overwrite a module source file.",
+      );
+    }
+  }
+}
+
 export async function validateModuleOutput(
   options: ModuleOutputOptions,
 ): Promise<void> {

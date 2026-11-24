@@ -6,6 +6,86 @@ import { runCli, text } from "./helpers.ts";
 
 const hardLinksAvailable = await canCreateHardLinks();
 
+for (
+  const [name, entry, sourceFile, source] of [
+    ["entry", "42 print.", "main.toss", "42 print."],
+    [
+      "dependency",
+      "%import('./library.toss') print.",
+      "library.toss",
+      "%export(42).",
+    ],
+    [
+      "macro library",
+      "%macroImport('./library.toss'). %answer() print.",
+      "library.toss",
+      "%macro(#answer, { syntax -> %quote(42) }).",
+    ],
+  ] as const
+) {
+  for (const linkType of ["link", "symlink"] as const) {
+    Deno.test({
+      name:
+        `CLI rejects output replaced by ${name} ${linkType} after validation`,
+      ignore: linkType === "link" && !hardLinksAvailable,
+      async fn() {
+        const directory = await Deno.makeTempDir({
+          prefix: "toss-output-race-",
+        });
+        try {
+          const input = join(directory, "main.toss");
+          const protectedSource = join(directory, sourceFile);
+          const output = join(directory, "bundle.js");
+          const wrapper = join(directory, "cli.ts");
+          await Deno.writeTextFile(input, entry);
+          await Deno.writeTextFile(protectedSource, source);
+          await Deno.writeTextFile(output, "old output");
+          const cli = new URL("../src/cli.ts", import.meta.url).href;
+          await Deno.writeTextFile(
+            wrapper,
+            [
+              `import { main } from ${JSON.stringify(cli)};`,
+              "const mkdir = Deno.mkdir;",
+              "Deno.mkdir = async (...args) => {",
+              "  await mkdir(...args);",
+              `  await Deno.remove(${JSON.stringify(output)});`,
+              `  await Deno.${linkType}(${JSON.stringify(protectedSource)}, ${
+                JSON.stringify(output)
+              });`,
+              "};",
+              "await main(Deno.args);",
+            ].join("\n"),
+          );
+          const result = await new Deno.Command(Deno.execPath(), {
+            args: [
+              "run",
+              "--no-prompt",
+              "--allow-read",
+              "--allow-write",
+              "--config",
+              "deno.json",
+              wrapper,
+              input,
+              "-o",
+              output,
+            ],
+            stdout: "piped",
+            stderr: "piped",
+          }).output();
+          assert.equal(result.code, 1, text(result.stderr));
+          assert.match(
+            text(result.stderr),
+            /(?:must not|Cannot safely) overwrite/,
+          );
+          assert.equal(await Deno.readTextFile(protectedSource), source);
+        } finally {
+          await Deno.remove(directory, { recursive: true });
+        }
+      },
+    });
+  }
+}
+
 async function canCreateHardLinks(): Promise<boolean> {
   const directory = await Deno.makeTempDir({ prefix: "toss-link-support-" });
   try {
@@ -22,6 +102,66 @@ async function canCreateHardLinks(): Promise<boolean> {
     await Deno.remove(directory, { recursive: true });
   }
 }
+
+Deno.test({
+  name: "CLI detects output replaced after it opens the destination",
+  ignore: !hardLinksAvailable,
+  async fn() {
+    const directory = await Deno.makeTempDir({
+      prefix: "toss-output-open-race-",
+    });
+    try {
+      const input = join(directory, "main.toss");
+      const output = join(directory, "bundle.js");
+      const wrapper = join(directory, "cli.ts");
+      await Deno.writeTextFile(input, "42 print.");
+      await Deno.writeTextFile(output, "old output");
+      const cli = new URL("../src/cli.ts", import.meta.url).href;
+      await Deno.writeTextFile(
+        wrapper,
+        [
+          `import { main } from ${JSON.stringify(cli)};`,
+          "const open = Deno.open;",
+          "Deno.open = async (...args) => {",
+          "  const file = await open(...args);",
+          `  if (args[0] === ${JSON.stringify(output)}) {`,
+          `    await Deno.remove(${JSON.stringify(output)});`,
+          `    await Deno.link(${JSON.stringify(input)}, ${
+            JSON.stringify(output)
+          });`,
+          "  }",
+          "  return file;",
+          "};",
+          "await main(Deno.args);",
+        ].join("\n"),
+      );
+      const result = await new Deno.Command(Deno.execPath(), {
+        args: [
+          "run",
+          "--no-prompt",
+          "--allow-read",
+          "--allow-write",
+          "--config",
+          "deno.json",
+          wrapper,
+          input,
+          "-o",
+          output,
+        ],
+        stdout: "piped",
+        stderr: "piped",
+      }).output();
+      assert.equal(result.code, 1, text(result.stderr));
+      assert.match(
+        text(result.stderr),
+        /Output path changed during compilation/,
+      );
+      assert.equal(await Deno.readTextFile(input), "42 print.");
+    } finally {
+      await Deno.remove(directory, { recursive: true });
+    }
+  },
+});
 
 for (
   const [name, entry, sourceFile, source] of [

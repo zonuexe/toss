@@ -48,6 +48,16 @@ export async function compileFile(
   output?: string,
   options: CompileOptions = {},
 ): Promise<string> {
+  return (await compileFileWithSources(input, output, options)).javascript;
+}
+
+export async function compileFileWithSources(
+  input: string,
+  output?: string,
+  options: CompileOptions = {},
+): Promise<
+  { readonly javascript: string; readonly sources: readonly string[] }
+> {
   compileRuntimeImport(options);
   compileTreeShakePrelude(options);
   const format = compileFormat(options);
@@ -205,5 +215,8 @@ export async function compileFile(
     ...(failureObserverImport === undefined ? {} : { failureObserverImport }),
   });
   const bundle = finalizeModuleGraph(modules, entry, edges);
-  return generateBundle(bundle, entry, options);
+  return {
+    javascript: generateBundle(bundle, entry, options),
+    sources: [...modules.map((module) => module.canonical), ...macroLibraries],
+  };
 }
