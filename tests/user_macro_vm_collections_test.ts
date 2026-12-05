@@ -31,10 +31,64 @@ for (
       "#items bind: [$Nil]. $items at: 0 put: $items. $items inspect.",
       "[[...]]",
     ],
+    [
+      "filterMap retains Nil and skips empty results",
+      "([1, 2] filterMap: { x -> ($x equals: 1) ifTrue: { [$Nil] } ifFalse: { [] } }) inspect.",
+      "[nil]",
+    ],
+    [
+      "flatMap captures each result immediately and flattens one level",
+      "#a bind: [0, [3]]. #r bind: ([1, 2] flatMap: { x -> $a at: 0 put: $x. $a }). $r inspect.",
+      "[1, [3], 2, [3]]",
+    ],
   ] as const
 ) {
   Deno.test(`compile-time collection conformance: ${name}`, () => {
     assert.equal(evaluate(source), expected);
+  });
+}
+
+for (
+  const [operation, value, reason] of [[
+    "filterMap:",
+    "[1, 2]",
+    "Array result with at most one element required.",
+  ], [
+    "flatMap:",
+    "1",
+    "Array result required.",
+  ]] as const
+) {
+  Deno.test(`compile-time ${operation} reports invalid results at the send`, () => {
+    assert.throws(
+      () => evaluate(`1.\n  [1] ${operation} { x -> ${value} }.`),
+      (error: unknown) => {
+        assert.ok(error instanceof TossSyntaxError);
+        assert.equal(error.reason, reason);
+        assert.deepEqual(error.location, {
+          file: "vm.toss",
+          line: 2,
+          column: 7,
+        });
+        return true;
+      },
+    );
+  });
+
+  Deno.test(`compile-time ${operation} preserves callback error location`, () => {
+    assert.throws(
+      () => evaluate(`[1] ${operation} { x ->\n  $missing\n}.`),
+      (error: unknown) => {
+        assert.ok(error instanceof TossSyntaxError);
+        assert.equal(error.reason, "Unbound name missing.");
+        assert.deepEqual(error.location, {
+          file: "vm.toss",
+          line: 2,
+          column: 3,
+        });
+        return true;
+      },
+    );
   });
 }
 

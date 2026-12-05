@@ -35,7 +35,10 @@ export function performMacroArray(
     receiver[index] = value;
     return value;
   }
-  if (name === "map:" || name === "filter:" || name === "reduce:with:") {
+  if (
+    name === "map:" || name === "filter:" || name === "filterMap:" ||
+    name === "flatMap:" || name === "reduce:with:"
+  ) {
     const expected = name === "reduce:with:" ? 2 : 1;
     if (args.length !== expected) {
       return fail(context, `Message ${name} expects ${expected} argument(s).`);
@@ -58,7 +61,19 @@ export function performMacroArray(
       context.state.consume(context.location);
       const mapped = invokeMacroBlock(callback, [value], context);
       if (name === "map:") result.push(mapped);
-      else if (typeof mapped !== "boolean") {
+      else if (name === "filterMap:" || name === "flatMap:") {
+        if (
+          !Array.isArray(mapped) || (name === "filterMap:" && mapped.length > 1)
+        ) {
+          return fail(
+            context,
+            name === "filterMap:"
+              ? "Array result with at most one element required."
+              : "Array result required.",
+          );
+        }
+        for (const element of mapped) result.push(element);
+      } else if (typeof mapped !== "boolean") {
         return fail(context, "Boolean result required.");
       } else if (mapped) result.push(value);
     }

@@ -250,6 +250,12 @@ that must return a Boolean, then returns matching original values in a fresh arr
 ($large at: 2) print.
 ```
 
+`filterMap:` accepts callback results of `[]` to skip or `[value]` to retain a
+transformed value, including Nil. `flatMap:` concatenates the immediate
+elements of each Array returned by its callback. Both return fresh Arrays and
+visit a snapshot of the input. See
+[ADR-56](docs/adr/0056-array-filter-map-and-flat-map.md).
+
 ```sh
 mise exec -- deno task compile examples/array-map.toss -o out/array-map.js
 mise exec -- deno run out/array-map.js
@@ -652,11 +658,12 @@ mise exec -- deno task compile examples/multi-argument-blocks.toss -o out/multi-
 mise exec -- deno run out/multi-argument-blocks.js
 ```
 
-Run the tests and code checks:
+Run the same tests, code checks, and package dry run as CI:
 
 ```sh
 mise exec -- deno task test
 mise exec -- deno task check
+mise exec -- deno publish --dry-run --allow-dirty
 ```
 
 ## Local modules
