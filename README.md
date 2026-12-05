@@ -658,11 +658,12 @@ mise exec -- deno task compile examples/multi-argument-blocks.toss -o out/multi-
 mise exec -- deno run out/multi-argument-blocks.js
 ```
 
-Run the tests and code checks:
+Run the same tests, code checks, and package dry run as CI:
 
 ```sh
 mise exec -- deno task test
 mise exec -- deno task check
+mise exec -- deno publish --dry-run --allow-dirty
 ```
 
 ## Local modules

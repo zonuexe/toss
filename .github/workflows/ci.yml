@@ -1,0 +1,31 @@
+name: Deno checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - name: Verify action dependencies
+        uses: github/gh-actions-lock@verify/v0.5.1
+      - name: Read supported Deno version
+        id: deno-version
+        run: |
+          version=$(sed -n 's/^deno = "\([^"]*\)"$/\1/p' mise.toml)
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: ${{ steps.deno-version.outputs.version }}
+      - name: Check formatting, lint, and types
+        run: deno task check
+      - name: Test
+        run: deno task test
+      - name: Check package for publishing
+        run: deno publish --dry-run --allow-dirty
