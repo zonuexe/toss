@@ -306,6 +306,46 @@ function arrayIndex(receiver, index, context) {
   }
 }
 
+function stringArgument(value, context) {
+  if (typeof value !== "string") throw new TossRuntimeError("String argument required.", context.location);
+  return value;
+}
+
+function arrayArgument(value, context) {
+  if (!Array.isArray(value)) throw new TossRuntimeError("Array argument required.", context.location);
+  return value;
+}
+
+function sameValueZero(left, right) {
+  return left === right || (typeof left === "number" && typeof right === "number" && Number.isNaN(left) && Number.isNaN(right));
+}
+
+function stringIndex(receiver, index, context) {
+  if (typeof index !== "number" || !Number.isSafeInteger(index) || index < 0) {
+    throw new TossRuntimeError("String index must be a nonnegative safe integer.", context.location);
+  }
+  if (index >= receiver.length) {
+    throw new TossRuntimeError("String index is out of bounds.", context.location);
+  }
+}
+
+function sliceBounds(length, start, end, context, kind) {
+  if (typeof start !== "number" || !Number.isSafeInteger(start) || start < 0 || typeof end !== "number" || !Number.isSafeInteger(end) || end < 0) {
+    throw new TossRuntimeError(kind + " index must be a nonnegative safe integer.", context.location);
+  }
+  if (start > end || end > length) {
+    throw new TossRuntimeError(kind + " slice is out of bounds.", context.location);
+  }
+}
+
+function conversionString(receiver, conversion, context) {
+  const text = send(receiver, {name: conversion, arguments: []}, context);
+  if (typeof text !== "string") {
+    throw new TossRuntimeError(conversion + " must return a string.", context.location);
+  }
+  return text;
+}
+
 function blockArgument(value, context) {
   if (typeof value !== "function") throw new TossRuntimeError("Block argument required.", context.location);
   return value;

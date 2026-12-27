@@ -282,6 +282,28 @@ with migration instructions before it ships. See
 ([1, 2, 3] flatMap: { n -> $n repeat: $n }) print.
 ```
 
+Arrays also receive `join:`, `concat:`, `includes:`, `indexOf:`, `reverse`,
+`slice:to:`, `first`, `last`, `isEmpty`, `each:`, `find:`, `any:`, and `all:`.
+`join:` converts each element with `toString` and joins those strings with a
+String separator. `indexOf:` returns Nil when the value is absent. Strings
+receive `length`, `at:`, `split:`, `concat:`, `includes:`, `startsWith:`,
+`endsWith:`, `indexOf:`, `trim`, `toUpper`, `toLower`, `replace:with:`,
+`slice:to:`, and `isEmpty`. String indexes count UTF-16 code units. `split:`
+requires a nonempty separator and keeps empty fields. See
+[ADR-58](docs/adr/0058-array-and-string-methods.md).
+
+```text
+(['red', 'green', 'blue'] join: ', ') print.
+('red,green,blue' split: ',') dump.
+```
+
+```sh
+mise exec -- deno task compile examples/array-join.toss -o out/array-join.js
+mise exec -- deno run out/array-join.js
+mise exec -- deno task compile examples/string-split.toss -o out/string-split.js
+mise exec -- deno run out/string-split.js
+```
+
 ```sh
 mise exec -- deno task compile examples/array-map.toss -o out/array-map.js
 mise exec -- deno run out/array-map.js
@@ -295,8 +317,8 @@ mise exec -- deno task compile examples/repeat.toss -o out/repeat.js
 mise exec -- deno run out/repeat.js
 ```
 
-Future collection candidates are recorded in
-[Future work](docs/future-work.md).
+`filterMap:` and `flatMap:` are implemented. Remaining collection candidates
+are recorded in [Future work](docs/future-work.md).
 
 Use mise to install the pinned Deno version, then compile and run the example:
 
@@ -311,7 +333,8 @@ and runtime code and needs no imports. Generated files under `out/` are ignored
 by Git.
 
 The prelude provides `toString`, `inspect`, `print`, and `dump` for strings and
-named symbols. For strings, `toString` returns the original string and `inspect`
+named symbols. Strings also receive the collection and text messages in
+[ADR-58](docs/adr/0058-array-and-string-methods.md). For strings, `toString` returns the original string and `inspect`
 returns its JSON string representation, including quotes and escaped control
 characters. For symbols, `toString` returns the name and `inspect` adds `#`.
 `print` sends `toString` and writes the result with a newline; `dump` does the
