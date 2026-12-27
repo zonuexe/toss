@@ -1,4 +1,5 @@
 import { outputDump, outputPrint } from "./output.ts";
+import { repeatMessage } from "./repeat.ts";
 
 const binary = (name: string, expression: string) => ({
   name,
@@ -65,4 +66,5 @@ export const numberMessages = [
   binary("greaterThan:", "receiver > argument"),
   binary("lessThanOrEqual:", "receiver <= argument"),
   binary("greaterThanOrEqual:", "receiver >= argument"),
+  repeatMessage,
 ] as const;

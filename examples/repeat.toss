@@ -1,0 +1,5 @@
+(3 repeat: 2) print.
+([1, 2] repeat: 2) print.
+([1, 2, 3] flatMap: { n -> $n repeat: $n }) print.
+('ab' repeat: 2) print.
+(($Object clone) repeat: 2) print.

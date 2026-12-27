@@ -1,6 +1,7 @@
 import type { MacroContext, MacroValue } from "./macro_value.ts";
 import { TossSyntaxError } from "./diagnostic.ts";
 import { invokeMacroBlock, performMacro } from "./macro_primitive.ts";
+import { performMacroRepeat } from "./macro_repeat.ts";
 
 const fail = (context: MacroContext, reason: string): never => {
   throw new TossSyntaxError(context.location, reason);
@@ -11,6 +12,9 @@ export function performMacroArray(
   args: readonly MacroValue[],
   context: MacroContext,
 ): MacroValue {
+  if (name === "repeat:") {
+    return performMacroRepeat(receiver, args, context);
+  }
   if (name === "length" || name === "toString" || name === "inspect") {
     if (args.length) {
       return fail(context, `Message ${name} takes no arguments.`);

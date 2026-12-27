@@ -5,6 +5,7 @@ import { invokeMacroBlock } from "./macro_block.ts";
 import { performMacroObject } from "./macro_object.ts";
 import { performMacroArray } from "./macro_array.ts";
 import { isMacroSyntax, performMacroSyntax } from "./macro_syntax.ts";
+import { performMacroRepeat } from "./macro_repeat.ts";
 
 const fail = (context: MacroContext, reason: string): never => {
   throw new TossSyntaxError(context.location, reason);
@@ -78,6 +79,8 @@ export function performMacro(
         return receiver <= number(binary(), context);
       case "greaterThanOrEqual:":
         return receiver >= number(binary(), context);
+      case "repeat:":
+        return performMacroRepeat(receiver, args, context);
       case "times:": {
         if (!Number.isSafeInteger(receiver) || receiver < 0) {
           return fail(context, "Nonnegative safe integer required.");
@@ -118,6 +121,8 @@ export function performMacro(
         const no = block(args[1] ?? null, context);
         return invokeMacroBlock(receiver ? yes : no, [], context);
       }
+      case "repeat:":
+        return performMacroRepeat(receiver, args, context);
       default:
         return fail(context, `Unsupported Boolean message ${name}.`);
     }
@@ -142,16 +147,20 @@ export function performMacro(
           const key = Symbol.keyFor(receiver);
           return key === undefined ? "#<unique>" : `#${key}`;
         }
+      case "repeat:":
+        return performMacroRepeat(receiver, args, context);
       default:
         return fail(context, `Unsupported Symbol message ${name}.`);
     }
   }
   if (typeof receiver === "string") {
+    if (name === "repeat:") return performMacroRepeat(receiver, args, context);
     unary();
     if (name === "toString") return receiver;
     if (name === "inspect") return JSON.stringify(receiver);
   }
   if (receiver === null) {
+    if (name === "repeat:") return performMacroRepeat(receiver, args, context);
     unary();
     if (name === "toString" || name === "inspect") return "nil";
   }
@@ -163,6 +172,7 @@ export function performMacro(
       unary();
       return "<block>";
     }
+    if (name === "repeat:") return performMacroRepeat(receiver, args, context);
     if (name === "value") return invokeMacroBlock(receiver, args, context);
     if (/^(value:)+$/.test(name)) {
       return invokeMacroBlock(receiver, args, context);

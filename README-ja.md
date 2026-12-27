@@ -137,3 +137,5 @@ Object の動的呼び出しは `perform:` と、引数を配列で渡す `perfo
     |> #results bind:.
 $results print.
 ```
+
+Number、String、Boolean、Nil、Array、Object、名前付き Symbol、ユニーク Symbol、Block は `repeat:` を受け取ります。回数は 0 以上の安全な整数で、結果は同じレシーバを並べた新しい Array です。`(3 repeat: 2)` は `[3, 3]`、`([1, 2] repeat: 2)` は `[[1, 2], [1, 2]]` を返します。JS 参照と非同期結果は `repeat:` を受け取りません。Object の `repeat:` スロットは prelude より優先します。`%js` が String・有限 Number・Boolean・Nil に変換した値は受け取り、JS の Array・Object・Function は参照のまま拒否します。キーワード引数のあとに単項メッセージを続けると回数側に付くので、`(3 repeat: 2) print.` と括弧します。コンパイル時のマクロ評価も同じ受信型を扱い、Syntax は受け取りません。実行時の回数に追加の繰り返し上限はなく、コンパイル時はマクロの計算上限に従います。いまは Array を返します。将来の版でジェネレータを返す変更は、結果へ Array メッセージを送るコード、`print`・`dump`・`inspect` で表示するコード、マクロ評価中に `inspect` するコード、`perform:withArguments:` の引数 Array として渡すコード、JS へ Array として渡すコードを壊すので、破壊的変更として移行手順とともに記録します。[ADR-57](docs/adr/0057-value-repetition.md) と実行例 [repeat.toss](examples/repeat.toss) を参照してください。

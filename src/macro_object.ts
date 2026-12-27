@@ -1,6 +1,7 @@
 import type { MacroContext, MacroObject, MacroValue } from "./macro_value.ts";
 import { TossSyntaxError } from "./diagnostic.ts";
 import { invokeMacroBlock } from "./macro_primitive.ts";
+import { performMacroRepeat } from "./macro_repeat.ts";
 
 const fail = (context: MacroContext, text: string): never => {
   throw new TossSyntaxError(context.location, text);
@@ -120,6 +121,9 @@ export function performObjectPrelude(
       }
     }
     return performMacroObject(receiver, selected, callArgs, context);
+  }
+  if (name === "repeat:") {
+    return performMacroRepeat(receiver, args, context);
   }
   return fail(context, `Unsupported Object message ${name}.`);
 }

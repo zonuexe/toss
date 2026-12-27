@@ -5,6 +5,7 @@ import {
   blockValueWithArguments,
 } from "./prelude/block.ts";
 import { outputDump, outputPrint } from "./prelude/output.ts";
+import { repeatMessage } from "./prelude/repeat.ts";
 import { stringInspect, stringToString } from "./prelude/string.ts";
 import {
   objectAt,
@@ -58,6 +59,7 @@ export function runtimePreludeLines(
       blockValue,
       blockAsJavaScriptCallback,
       blockInspect,
+      repeatMessage,
     ], selectedSelectors),
     `const blockKeywordSelector = new RegExp(${
       JSON.stringify(blockValueWithArguments.selectorPattern)
@@ -68,6 +70,7 @@ export function runtimePreludeLines(
       stringInspect,
       outputPrint,
       outputDump,
+      repeatMessage,
     ], selectedSelectors),
     messageTable("numberMessages", numberMessages, selectedSelectors),
     messageTable("booleanMessages", booleanMessages, selectedSelectors),
@@ -79,12 +82,14 @@ export function runtimePreludeLines(
       outputPrint,
       outputDump,
       symbolBind,
+      repeatMessage,
     ], selectedSelectors),
     messageTable("nilMessages", [
       nilToString,
       nilInspect,
       outputPrint,
       outputDump,
+      repeatMessage,
     ], selectedSelectors),
     messageTable("objectMessages", [
       objectClone,
@@ -95,6 +100,7 @@ export function runtimePreludeLines(
       objectPerformWithArguments,
       outputPrint,
       outputDump,
+      repeatMessage,
     ], selectedSelectors),
     runtimeJavaScript(outputHook, includeDiagnostics, includeOwnedTasks),
     ...(includeDynamicJavaScript ? [runtimeJavaScriptDynamic] : []),

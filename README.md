@@ -256,6 +256,32 @@ elements of each Array returned by its callback. Both return fresh Arrays and
 visit a snapshot of the input. See
 [ADR-56](docs/adr/0056-array-filter-map-and-flat-map.md).
 
+Numbers, Strings, Booleans, Nil, Arrays, Objects, named Symbols, unique
+Symbols, and Blocks receive `repeat:`. The count must be a nonnegative safe
+integer, and the result is a fresh Array of that length holding the receiver
+in every slot. `(3 repeat: 2)` returns `[3, 3]`. `([1, 2] repeat: 2)` returns
+`[[1, 2], [1, 2]]`. Nested Arrays and Objects stay shared by reference.
+JavaScript references and async results reject `repeat:`. Object slots named
+`repeat:` take priority over the prelude message. `%js` results that convert
+to Strings, finite Numbers, Booleans, or Nil receive `repeat:`; JavaScript
+Arrays, Objects, and Functions remain references and reject it. Compile-time
+macro evaluation supports the same receivers except Syntax. Runtime counts
+have no additional repetition limit; compile-time evaluation follows the
+macro computation budget. Write `(3 repeat: 2) print.`, because a following
+unary message binds to the count. A later version may return a generator from
+`repeat:` instead of an Array. That change would break callers that send
+Array messages to the result, display it with `print`, `dump`, or `inspect`,
+inspect it during macro evaluation, pass it as a `perform:withArguments:`
+argument Array, or pass it to JavaScript as an Array, and it will be recorded
+with migration instructions before it ships. See
+[ADR-57](docs/adr/0057-value-repetition.md).
+
+```text
+(3 repeat: 2) print.
+([1, 2] repeat: 2) print.
+([1, 2, 3] flatMap: { n -> $n repeat: $n }) print.
+```
+
 ```sh
 mise exec -- deno task compile examples/array-map.toss -o out/array-map.js
 mise exec -- deno run out/array-map.js
@@ -265,10 +291,12 @@ mise exec -- deno task compile examples/array-filter.toss -o out/array-filter.js
 mise exec -- deno run out/array-filter.js
 mise exec -- deno task compile examples/array-display.toss -o out/array-display.js
 mise exec -- deno run out/array-display.js
+mise exec -- deno task compile examples/repeat.toss -o out/repeat.js
+mise exec -- deno run out/repeat.js
 ```
 
-Future collection candidates, including `filterMap` and `flatMap`, are recorded
-in [Future work](docs/future-work.md).
+Future collection candidates are recorded in
+[Future work](docs/future-work.md).
 
 Use mise to install the pinned Deno version, then compile and run the example:
 
