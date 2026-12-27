@@ -85,7 +85,11 @@ $(1 + 2 * 3) print.
     |> #resultArray bind:.
 ```
 
-`flatMap`・`filterMap`・`timesMap:` は未実装で、仕様を確定していません。
+`filterMap:` と `flatMap:` は実装済みです。
+
+Number、String、Boolean、Nil、Array、Object、名前付き Symbol、ユニーク Symbol、Block は `repeat:` を受け取り、同じレシーバを並べた新しい Array を返します。`(3 repeat: 2)` は `[3, 3]`、`([1, 2] repeat: 2)` は `[[1, 2], [1, 2]]` です。JS 参照と非同期結果は `repeat:` を受け取りません。Object の `repeat:` スロットは prelude より優先します。キーワード引数のあとに単項メッセージを続けると回数側に付くので、`(3 repeat: 2) dump.` と括弧します。
+
+将来の版で `repeat:` がジェネレータを返す変更は、結果へ Array メッセージを送るコード、`print`・`dump`・`inspect` で表示するコード、マクロ評価中に `inspect` するコード、`perform:withArguments:` の引数 Array として渡すコード、JS へ Array として渡すコードを壊すので、破壊的変更として移行手順とともに記録します。`timesMap:` は未実装で、仕様を確定していません。
 
 ---
 

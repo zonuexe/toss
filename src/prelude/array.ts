@@ -1,4 +1,5 @@
 import { outputDump, outputPrint } from "./output.ts";
+import { repeatMessage } from "./repeat.ts";
 
 export const arrayMessages = [
   {
@@ -104,4 +105,5 @@ export const arrayMessages = [
   return value;
 }`,
   },
+  repeatMessage,
 ] as const;

@@ -1,4 +1,5 @@
 import { outputDump, outputPrint } from "./output.ts";
+import { repeatMessage } from "./repeat.ts";
 
 export const booleanMessages = [
   {
@@ -35,4 +36,5 @@ export const booleanMessages = [
   outputPrint,
   outputDump,
   { name: "not", javascript: "function not(receiver) { return !receiver; }" },
+  repeatMessage,
 ] as const;
