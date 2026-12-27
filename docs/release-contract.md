@@ -1,9 +1,9 @@
 # Release contract
 
-Toss 0.0.1 is a development milestone. It is not a stable language release;
-0.1.0 remains a medium-term goal. Before 1.0, breaking changes must be recorded
-in the changelog with migration instructions, including changes to syntax,
-observable runtime behavior, public compiler options, and CLI usage.
+Toss 0.1.0 is a development milestone. It is not a stable language release.
+Before 1.0, breaking changes must be recorded in the changelog with migration
+instructions, including changes to syntax, observable runtime behavior, public
+compiler options, and CLI usage.
 
 ## Package boundary
 
@@ -35,7 +35,7 @@ macOS. Other Deno versions and operating systems are not initially guaranteed.
 Generated JavaScript targets Deno and browser ESM; Node.js support is not
 promised. Record the exact environments actually tested in release evidence.
 The current stable Chromium, Firefox and actual Safari matrix is a goal for a
-later release, not a verified 0.0.1 guarantee.
+later release, not a verified 0.1.0 guarantee.
 
 The browser-hosted compiler and REPL are examples. The `./repl` API exposes
 the virtual-source REPL core, but does not make the example application a
@@ -48,6 +48,5 @@ package release version, and is not an integrity check. Runtime compatibility
 checks remain required even when package versions match. See
 [ADR-50](adr/0050-external-runtime-module.md).
 
-Published versions are immutable. Use 0.0.2 only for a necessary correction
-after 0.0.1 has been published; do not replace 0.0.1 or schedule a speculative
-version bump.
+Published versions are immutable. Do not replace 0.0.1 or 0.1.0, and do not
+schedule a speculative version bump.

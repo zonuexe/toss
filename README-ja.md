@@ -6,20 +6,20 @@
 
 Smalltalkの動的なメッセージパシング、Lispのメタプログラミング、JavaScriptのプロトタイプチェーンに着想を得ています。小さなランタイムを伴うJavaScriptへコンパイルします。現在のコンパイラの開発・実行環境はDenoです。
 
-## 0.0.1 開発版
+## 0.1.0 開発版
 
-0.0.1 は開発上の区切りであり、言語仕様の安定版ではありません。初期のコンパイラ対応環境は macOS の Deno 2.9.7 です。生成 JavaScript は Deno とブラウザの ESM を対象としますが、ブラウザ内コンパイラ・REPL はサンプルであり、3ブラウザでの動作保証はまだありません。1.0 より前の破壊的変更も変更履歴と移行手順を必要とします。[公開契約](docs/release-contract.md)、[変更履歴](CHANGELOG.md)、[リリース手順](docs/releasing.md) を参照してください。
+0.1.0 は開発上の区切りであり、言語仕様の安定版ではありません。初期のコンパイラ対応環境は macOS の Deno 2.9.7 です。生成 JavaScript は Deno とブラウザの ESM を対象としますが、ブラウザ内コンパイラ・REPL はサンプルであり、3ブラウザでの動作保証はまだありません。1.0 より前の破壊的変更も変更履歴と移行手順を必要とします。[公開契約](docs/release-contract.md)、[変更履歴](CHANGELOG.md)、[リリース手順](docs/releasing.md) を参照してください。
 
-`@tosslang/toss@0.0.1` 公開後は、バージョンを固定してインストールできます。
+`@tosslang/toss@0.1.0` 公開後は、バージョンを固定してインストールできます。
 
 ```sh
-deno install --global --allow-read --allow-write --name toss jsr:@tosslang/toss@0.0.1/cli
-deno install --global --allow-read --name toss-repl jsr:@tosslang/toss@0.0.1/repl-cli
-deno install --global --allow-write --name toss-runtime jsr:@tosslang/toss@0.0.1/runtime-cli
+deno install --global --allow-read --allow-write --name toss jsr:@tosslang/toss@0.1.0/cli
+deno install --global --allow-read --name toss-repl jsr:@tosslang/toss@0.1.0/repl-cli
+deno install --global --allow-write --name toss-runtime jsr:@tosslang/toss@0.1.0/runtime-cli
 toss --version
 ```
 
-各コマンドは `--help` と `--version` に対応します。コンパイラはソース・共有マクロを読み、生成ファイルを書きます。REPL はローカルモジュールと共有マクロを読み、一時モジュールへの書込は行いません。入力した JavaScript は付与済みの Deno 権限で動きます。runtime コマンドは書込権限のみを使います。インストール時に表示されるディレクトリを `PATH` に追加してください。インストールせず直接実行する手順と API の公開入口は [英語版 README](README.md#001-development-release) にあります。以下の `deno task` とサンプルのパスはリポジトリの checkout を前提とします。
+各コマンドは `--help` と `--version` に対応します。コンパイラはソース・共有マクロを読み、生成ファイルを書きます。REPL はローカルモジュールと共有マクロを読み、一時モジュールへの書込は行いません。入力した JavaScript は付与済みの Deno 権限で動きます。runtime コマンドは書込権限のみを使います。インストール時に表示されるディレクトリを `PATH` に追加してください。インストールせず直接実行する手順と API の公開入口は [英語版 README](README.md#010-development-release) にあります。以下の `deno task` とサンプルのパスはリポジトリの checkout を前提とします。
 
 ## REPL
 

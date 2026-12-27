@@ -1,6 +1,6 @@
 {
   "name": "@tosslang/toss",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "exports": {
     ".": "./src/compiler.ts",
     "./source": "./src/source_compiler.ts",

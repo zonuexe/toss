@@ -13,7 +13,7 @@ for (const entry of ["cli", "runtime_cli", "repl_cli"]) {
       assert.equal(result.code, 0, text(result.stderr));
       assert.equal(text(result.stderr), "");
       if (flag === "--version") {
-        assert.equal(text(result.stdout), "toss 0.0.1\n");
+        assert.equal(text(result.stdout), "toss 0.1.0\n");
       } else {
         assert.match(text(result.stdout), /Usage:/);
       }
