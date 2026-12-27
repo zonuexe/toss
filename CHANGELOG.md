@@ -4,9 +4,9 @@ All notable changes are recorded here. Before 1.0, breaking changes require migr
 
 ## [Unreleased]
 
-## [0.1.0]
+## [0.1.0] - 2026-12-27
 
-0.1.0 is a development milestone, not a stable language contract. The publication date and immutable tag `v0.1.0` are recorded only after publication is verified.
+0.1.0 is a development milestone, not a stable language contract.
 
 ### Added
 
@@ -24,6 +24,8 @@ All notable changes are recorded here. Before 1.0, breaking changes require migr
 ### Migration to 0.1.0
 
 0.1.0 keeps the 0.0.1 package entrypoints and adds language messages. Regenerate external runtimes and applications with the 0.1.0 compiler. Use only documented exports. A later version may return a generator from `repeat:` instead of an Array; that change will be recorded with migration instructions before it ships.
+
+Published as `@tosslang/toss@0.1.0` from commit `e42f81408c716ca8608cd80aa512cbaaf78fa3b0` with tag [`v0.1.0`](https://github.com/zonuexe/toss/tree/v0.1.0).
 
 ## [0.0.1] - 2026-11-10
 
