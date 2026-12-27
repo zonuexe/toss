@@ -6,7 +6,7 @@ import {
 } from "./prelude/block.ts";
 import { outputDump, outputPrint } from "./prelude/output.ts";
 import { repeatMessage } from "./prelude/repeat.ts";
-import { stringInspect, stringToString } from "./prelude/string.ts";
+import { stringMessages } from "./prelude/string.ts";
 import {
   objectAt,
   objectAtPut,
@@ -65,13 +65,7 @@ export function runtimePreludeLines(
       JSON.stringify(blockValueWithArguments.selectorPattern)
     });`,
     `const blockKeywordMessage = ${blockValueWithArguments.javascript};`,
-    messageTable("stringMessages", [
-      stringToString,
-      stringInspect,
-      outputPrint,
-      outputDump,
-      repeatMessage,
-    ], selectedSelectors),
+    messageTable("stringMessages", stringMessages, selectedSelectors),
     messageTable("numberMessages", numberMessages, selectedSelectors),
     messageTable("booleanMessages", booleanMessages, selectedSelectors),
     messageTable("arrayMessages", arrayMessages, selectedSelectors),

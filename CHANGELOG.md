@@ -10,6 +10,8 @@ All notable changes are recorded here. Before 1.0, breaking changes require migr
 - Provide `--help` and `--version` for the compiler, runtime generator and terminal REPL.
 - Document Deno 2.9.7 on macOS as the initial compiler host, with generated JavaScript targeting Deno and browser ESM.
 - Add `repeat:` so Numbers, Strings, Booleans, Nil, Arrays, Objects, named Symbols, unique Symbols, and Blocks can produce a fresh Array of themselves. JavaScript references and async results reject `repeat:`. Object slots named `repeat:` take priority. A later version may return a generator instead; that change would break callers that send Array messages to the result, display it with `print`, `dump`, or `inspect`, inspect it during macro evaluation, pass it as a `perform:withArguments:` argument Array, or pass it to JavaScript as an Array, and it will be recorded with migration instructions.
+- Add Array messages `join:`, `concat:`, `includes:`, `indexOf:`, `reverse`, `slice:to:`, `first`, `last`, `isEmpty`, `each:`, `find:`, `any:`, and `all:`.
+- Add String messages `length`, `at:`, `split:`, `concat:`, `includes:`, `startsWith:`, `endsWith:`, `indexOf:`, `trim`, `toUpper`, `toLower`, `replace:with:`, `slice:to:`, and `isEmpty`.
 
 ### Fixed
 

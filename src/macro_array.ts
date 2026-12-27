@@ -15,12 +15,95 @@ export function performMacroArray(
   if (name === "repeat:") {
     return performMacroRepeat(receiver, args, context);
   }
-  if (name === "length" || name === "toString" || name === "inspect") {
+  if (
+    name === "length" || name === "toString" || name === "inspect" ||
+    name === "first" || name === "last" || name === "isEmpty" ||
+    name === "reverse"
+  ) {
     if (args.length) {
       return fail(context, `Message ${name} takes no arguments.`);
     }
     if (name === "length") return receiver.length;
+    if (name === "isEmpty") return receiver.length === 0;
+    if (name === "reverse") return receiver.slice().reverse();
+    if (name === "first" || name === "last") {
+      if (receiver.length === 0) return fail(context, "Array is empty.");
+      return (name === "first" ? receiver[0] : receiver[receiver.length - 1]) ??
+        null;
+    }
     return inspect(receiver, context);
+  }
+  if (
+    name === "join:" || name === "concat:" || name === "includes:" ||
+    name === "indexOf:" || name === "slice:to:"
+  ) {
+    const expected = name === "slice:to:" ? 2 : 1;
+    if (args.length !== expected) {
+      return fail(context, `Message ${name} expects ${expected} argument(s).`);
+    }
+    if (name === "join:") {
+      const separator = args[0];
+      if (typeof separator !== "string") {
+        return fail(context, "String argument required.");
+      }
+      const parts: string[] = [];
+      for (const value of receiver.slice()) {
+        context.state.consume(context.location);
+        const text = performMacro(value, "toString", [], context);
+        if (typeof text !== "string") {
+          return fail(context, "toString must return a string.");
+        }
+        parts.push(text);
+      }
+      return parts.join(separator);
+    }
+    if (name === "concat:") {
+      const other = args[0];
+      if (!Array.isArray(other)) {
+        return fail(context, "Array argument required.");
+      }
+      return receiver.slice().concat(other.slice());
+    }
+    if (name === "includes:" || name === "indexOf:") {
+      const values = receiver.slice();
+      const target = args[0] ?? null;
+      for (let index = 0; index < values.length; index++) {
+        if (sameValueZero(values[index] ?? null, target)) {
+          return name === "includes:" ? true : index;
+        }
+      }
+      return name === "includes:" ? false : null;
+    }
+    const start = args[0];
+    const end = args[1];
+    sliceBounds(receiver.length, start, end, context, "Array");
+    return receiver.slice(start as number, end as number);
+  }
+  if (
+    name === "each:" || name === "find:" || name === "any:" || name === "all:"
+  ) {
+    if (args.length !== 1) {
+      return fail(context, `Message ${name} expects 1 argument(s).`);
+    }
+    const callback = args[0];
+    if (callback === undefined || !isBlock(callback)) {
+      return fail(context, "Block argument required.");
+    }
+    const snapshot = [...receiver];
+    for (const value of snapshot) {
+      context.state.consume(context.location);
+      const mapped = invokeMacroBlock(callback, [value], context);
+      if (name === "each:") continue;
+      if (typeof mapped !== "boolean") {
+        return fail(context, "Boolean result required.");
+      }
+      if (name === "find:" && mapped) return value;
+      if (name === "any:" && mapped) return true;
+      if (name === "all:" && !mapped) return false;
+    }
+    if (name === "each:") return receiver;
+    if (name === "find:") return null;
+    return name === "all:";
   }
   if (name === "at:" || name === "at:put:") {
     const expected = name === "at:" ? 1 : 2;
@@ -93,6 +176,30 @@ function isBlock(
   return value !== null && typeof value === "object" && "kind" in value &&
     (value.kind === "macroBlock" || value.kind === "macroNative");
 }
+function sameValueZero(left: MacroValue, right: MacroValue): boolean {
+  return left === right ||
+    (typeof left === "number" && typeof right === "number" &&
+      Number.isNaN(left) && Number.isNaN(right));
+}
+
+function sliceBounds(
+  length: number,
+  start: MacroValue | undefined,
+  end: MacroValue | undefined,
+  context: MacroContext,
+  kind: "Array" | "String",
+): void {
+  if (
+    typeof start !== "number" || !Number.isSafeInteger(start) || start < 0 ||
+    typeof end !== "number" || !Number.isSafeInteger(end) || end < 0
+  ) {
+    fail(context, `${kind} index must be a nonnegative safe integer.`);
+  }
+  if ((start as number) > (end as number) || (end as number) > length) {
+    fail(context, `${kind} slice is out of bounds.`);
+  }
+}
+
 function inspect(values: MacroValue[], context: MacroContext): string {
   const active = context.state.inspectingArrays;
   if (active.has(values)) return "[...]";

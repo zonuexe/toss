@@ -6,6 +6,7 @@ import { performMacroObject } from "./macro_object.ts";
 import { performMacroArray } from "./macro_array.ts";
 import { isMacroSyntax, performMacroSyntax } from "./macro_syntax.ts";
 import { performMacroRepeat } from "./macro_repeat.ts";
+import { performMacroString } from "./macro_string.ts";
 
 const fail = (context: MacroContext, reason: string): never => {
   throw new TossSyntaxError(context.location, reason);
@@ -154,10 +155,7 @@ export function performMacro(
     }
   }
   if (typeof receiver === "string") {
-    if (name === "repeat:") return performMacroRepeat(receiver, args, context);
-    unary();
-    if (name === "toString") return receiver;
-    if (name === "inspect") return JSON.stringify(receiver);
+    return performMacroString(receiver, name, args, context);
   }
   if (receiver === null) {
     if (name === "repeat:") return performMacroRepeat(receiver, args, context);

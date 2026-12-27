@@ -85,7 +85,7 @@ $(1 + 2 * 3) print.
     |> #resultArray bind:.
 ```
 
-`filterMap:` と `flatMap:` は実装済みです。
+`filterMap:` と `flatMap:` は実装済みです。Array は `join:`、`concat:`、`includes:`、`indexOf:`、`reverse`、`slice:to:`、`first`、`last`、`isEmpty`、`each:`、`find:`、`any:`、`all:` を受け取ります。String は `length`、`at:`、`split:`、`concat:`、`includes:`、`startsWith:`、`endsWith:`、`indexOf:`、`trim`、`toUpper`、`toLower`、`replace:with:`、`slice:to:`、`isEmpty` を受け取ります。
 
 Number、String、Boolean、Nil、Array、Object、名前付き Symbol、ユニーク Symbol、Block は `repeat:` を受け取り、同じレシーバを並べた新しい Array を返します。`(3 repeat: 2)` は `[3, 3]`、`([1, 2] repeat: 2)` は `[[1, 2], [1, 2]]` です。JS 参照と非同期結果は `repeat:` を受け取りません。Object の `repeat:` スロットは prelude より優先します。キーワード引数のあとに単項メッセージを続けると回数側に付くので、`(3 repeat: 2) dump.` と括弧します。
 

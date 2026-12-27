@@ -1,0 +1,2 @@
+(['red', 'green', 'blue'] join: ', ') print.
+([1, 2] concat: [3]) dump.

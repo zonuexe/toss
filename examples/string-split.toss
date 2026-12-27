@@ -1,0 +1,3 @@
+('red,green,blue' split: ',') dump.
+(' Toss ' trim) print.
+('ab' concat: 'cd') print.
