@@ -1,15 +1,15 @@
 # Browser runtime compatibility
 
-## 0.0.1 release status
+## 0.1.0 release status
 
 The supported compiler host for this development milestone is Deno 2.9.7 on
 macOS. Generated JavaScript targets browser ESM, but there is no verified
-Chromium/Firefox/Safari support matrix for 0.0.1. Node.js is not a promised
+Chromium/Firefox/Safari support matrix for 0.1.0. Node.js is not a promised
 runtime. Browser-hosted compilation and REPL applications remain examples.
 See the [release contract](release-contract.md).
 
 The observations below describe earlier example checks. They lack a recorded
-browser version and are historical notes, not fresh 0.0.1 release evidence.
+browser version and are historical notes, not fresh 0.1.0 release evidence.
 Release verification must record the exact browser and OS version and the
 tested source commit. A WebKit test alone does not establish Safari support.
 

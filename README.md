@@ -6,21 +6,21 @@
 
 Inspired by the dynamic message-passing of Smalltalk, the metaprogramming power of Lisp, and the prototype chain of JavaScript, Toss targets modern JavaScript with a small runtime. The current compiler uses Deno.
 
-## 0.0.1 development release
+## 0.1.0 development release
 
-0.0.1 is a development milestone, not a stable language contract. The initial
+0.1.0 is a development milestone, not a stable language contract. The initial
 compiler host is Deno 2.9.7 on macOS. Generated JavaScript targets Deno and
 browser ESM; the browser examples do not establish a supported-browser matrix.
 Before 1.0, breaking changes require changelog entries and migration guidance.
 See the [release contract](docs/release-contract.md),
 [changelog](CHANGELOG.md), and [release checklist](docs/releasing.md).
 
-After `@tosslang/toss@0.0.1` is published, install these pinned commands:
+After `@tosslang/toss@0.1.0` is published, install these pinned commands:
 
 ```sh
-deno install --global --allow-read --allow-write --name toss jsr:@tosslang/toss@0.0.1/cli
-deno install --global --allow-read --name toss-repl jsr:@tosslang/toss@0.0.1/repl-cli
-deno install --global --allow-write --name toss-runtime jsr:@tosslang/toss@0.0.1/runtime-cli
+deno install --global --allow-read --allow-write --name toss jsr:@tosslang/toss@0.1.0/cli
+deno install --global --allow-read --name toss-repl jsr:@tosslang/toss@0.1.0/repl-cli
+deno install --global --allow-write --name toss-runtime jsr:@tosslang/toss@0.1.0/runtime-cli
 toss --version
 ```
 
@@ -34,13 +34,13 @@ instructs, or run without installation:
 
 ```sh
 printf "'Hello, Toss!' print.\n" > hello.toss
-deno run --allow-read --allow-write jsr:@tosslang/toss@0.0.1/cli hello.toss -o hello.js
+deno run --allow-read --allow-write jsr:@tosslang/toss@0.1.0/cli hello.toss -o hello.js
 deno run hello.js
-deno run --allow-read jsr:@tosslang/toss@0.0.1/repl-cli
+deno run --allow-read jsr:@tosslang/toss@0.1.0/repl-cli
 ```
 
-The API entrypoints are `jsr:@tosslang/toss@0.0.1`,
-`jsr:@tosslang/toss@0.0.1/source`, and `jsr:@tosslang/toss@0.0.1/repl`.
+The API entrypoints are `jsr:@tosslang/toss@0.1.0`,
+`jsr:@tosslang/toss@0.1.0/source`, and `jsr:@tosslang/toss@0.1.0/repl`.
 The following repository examples assume a checkout; they are separate from
 the pinned consumer commands above.
 

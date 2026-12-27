@@ -1,6 +1,6 @@
 # Releasing Toss
 
-0.0.1 is a development milestone. The package is `@tosslang/toss`; verify that
+0.1.0 is a development milestone. The package is `@tosslang/toss`; verify that
 the authenticated JSR account can publish to `@tosslang` before starting.
 Keep the package version in `deno.json` as the only CLI version source.
 
@@ -25,9 +25,10 @@ Keep the package version in `deno.json` as the only CLI version source.
 6. Execute documented examples. Record supported hosts precisely; do not
    turn historical browser observations into a current three-browser claim.
    Browser compiler/REPL examples are separate from generated-JS support.
-7. Review release notes and migration guidance. The initial notes are under
-   `Unreleased` until publication is verified. Record artifact paths and
-   SHA-256 hashes of the checked configuration and distribution files.
+7. Review release notes and migration guidance. Keep the 0.1.0 notes under
+   `## [0.1.0]` without a publication date until publication is verified.
+   Record artifact paths and SHA-256 hashes of the checked configuration and
+   distribution files.
 
 ## Publish and verify
 
@@ -38,9 +39,9 @@ blocked. A successful local dry-run does not prove upload or ownership.
 In a new directory with a new Deno cache, fetch the exact version and run:
 
 ```sh
-deno run jsr:@tosslang/toss@0.0.1/cli --version
-deno run jsr:@tosslang/toss@0.0.1/runtime-cli --help
-deno run jsr:@tosslang/toss@0.0.1/repl-cli --help
+deno run jsr:@tosslang/toss@0.1.0/cli --version
+deno run jsr:@tosslang/toss@0.1.0/runtime-cli --help
+deno run jsr:@tosslang/toss@0.1.0/repl-cli --help
 ```
 
 Repeat the README's pinned installations and hello flow, then import `.`,
@@ -49,7 +50,7 @@ the result, and submit REPL input. Verify an unexported subpath, nonexistent
 version, invalid Toss import and mismatched runtime fail. Capture all commands,
 exit codes and output. Record the JSR version URL and its source identity.
 
-Only after verification, create `v0.0.1` at the exact published commit and
+Only after verification, create `v0.1.0` at the exact published commit and
 record its commit hash. Seal the changelog with the actual publication date
 and link the immutable tag. A documentation follow-up must not move the tag.
 
@@ -60,5 +61,5 @@ If publication fails, inspect JSR before retrying: an interrupted client may
 have completed the upload. If a published package fails consumer verification,
 record the reproduction and affected version in a GitHub issue, fix and test
 the defect, document migration or workaround instructions, then publish a new
-version. Use 0.0.2 only when that correction is needed. Repeat clean-directory
-verification for the correction and retain the original release evidence.
+version. Repeat clean-directory verification for the correction and retain
+the original release evidence.
